@@ -1,6 +1,6 @@
 <template>
   <footer>
-    Copryight <span @click="onRickRoll" class="rickroll">FofoCorp©</span> 2024 v.{{ version }}
+    Copryight <span @click="onRickRoll" class="rickroll">FofoCorp©</span> 2026 v.{{ version }}
   </footer>
 </template>
 
