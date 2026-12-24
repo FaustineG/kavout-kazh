@@ -1,10 +1,12 @@
 services:
   db:
     container_name: db_kavout_kazh
-    image: postgres
+    image: postgres:16
     restart: always
     networks:
       - kavout
+    # ports:
+    #   - "5432:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
