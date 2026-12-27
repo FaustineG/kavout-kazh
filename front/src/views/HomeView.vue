@@ -1,23 +1,24 @@
 <template>
   <UiLoader v-if="isLoading" />
   <div class="cats" v-else>
-    <CatState v-for="cat in cats" :key="cat.cat_id" :cat="cat" @move="onMoveCat" />
+    <CatStateComponent v-for="cat in cats" :key="cat.cat_id" :cat="cat" :state="states[cat.cat_id]" @move="onMoveCat" />
   </div>
-  <SwitchButton v-if="cats.length === 2" @click="onSwitchCats" />
+  <SwitchButton v-if="cats.length === 2" :disabled="isSwitchDisabled" @click="onSwitchCats" />
 </template>
 
 <script setup lang="ts">
-import CatState from '@/components/CatState.vue'
+import CatStateComponent from '@/components/CatState.vue'
 import SwitchButton from '@/components/SwitchButton.vue'
 import UiLoader from '@/components/UiLoader.vue'
 import type { MoveCatPayload } from '@/models/action'
 import type { Cat } from '@/models/cat'
-import { getCats, moveCat, switchCats } from '@/services/api'
+import type { CatState } from '@/models/state'
+import { getCats, getCatState, moveCat, switchCats } from '@/services/api'
 import { useUser } from '@/services/user'
-import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
 
 const cats = ref<Cat[]>([])
+const states = ref<{ [id: string]: CatState }>({})
 const isLoading = ref(false)
 const { currentUser, loadUserLocal } = useUser()
 
@@ -26,6 +27,10 @@ const loadCats = async () => {
   isLoading.value = true
   try {
     cats.value = await getCats()
+    cats.value.map(async cat => {
+      const state = await getCatState(cat.cat_id)
+      states.value[cat.cat_id] = (state)
+    })
   } finally {
     isLoading.value = false
   }
@@ -61,6 +66,7 @@ const onSwitchCats = async () => {
     console.error(e)
   }
 }
+const isSwitchDisabled = computed(() => !Object.values(states.value).every(state => state.now.where_to === 'in' || state.now.where_to === 'out'))
 
 </script>
 
