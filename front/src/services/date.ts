@@ -44,7 +44,7 @@ export const dateDifference = (oldDate: string, recentDate: string) => {
   if (days > 0) {
     return `${days} jour${days > 1 ? 's' : ''}`
   } else if (hours > 0) {
-    return `${hours} heure${hours > 1 ? 's' : ''}`
+    return `${hours}h${addZero(minutes)}`
   } else if (minutes > 0) {
     return `${minutes} minute${minutes > 1 ? 's' : ''}`
   } else if (seconds > 0) {
@@ -52,4 +52,10 @@ export const dateDifference = (oldDate: string, recentDate: string) => {
   } else {
     return 'just now'
   }
+}
+
+export const formatMinutetoHoursAndMin = (time: number | null) => {
+  const h = Math.floor(((time ?? 0) / (60)));
+  const min = Math.floor(((time ?? 0) - (h * 60)));
+  return `${addZero(h)}h${addZero(min)}`
 }
