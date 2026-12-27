@@ -15,6 +15,7 @@ import type { Cat } from '@/models/cat'
 import { getCats, moveCat, switchCats } from '@/services/api'
 import { useUser } from '@/services/user'
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 
 const cats = ref<Cat[]>([])
 const isLoading = ref(false)
@@ -60,6 +61,7 @@ const onSwitchCats = async () => {
     console.error(e)
   }
 }
+
 </script>
 
 <style lang="scss" scoped>

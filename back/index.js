@@ -4,6 +4,7 @@ const app = express();
 const p = 3000;
 const cors = require("cors");
 const path = require("node:path");
+const { getStats } = require("./stats");
 
 const Pool = require("pg").Pool;
 app.use(express.json()); // to support JSON-encoded bodies
@@ -233,12 +234,42 @@ app.get("/api/state/:id", (req, res) => {
     timestamp DESC
     LIMIT
     1;`,
-    (error, results) => {
+    (error, stateResult) => {
       if (error) {
         throw error;
       }
 
-      res.status(200).json(results.rows[0]);
+      const yesterday = new Date();
+      yesterday.setHours(0);
+      yesterday.setMinutes(0);
+
+
+      let query = `SELECT
+        actions.action_id,
+        actions.where_from,
+        actions.where_to,
+        actions.timestamp,
+        actions.by_user,
+        actions.comment,
+        actions.cat_id,
+        cats.name AS cat_name
+        FROM
+        actions
+        INNER JOIN cats ON actions.cat_id = cats.cat_id
+        WHERE 
+        actions.cat_id=${catId} 
+        AND 
+        timestamp > '${yesterday.toISOString()}'
+        ORDER BY timestamp ASC
+        `;
+
+      pool.query(query, (error, results) => {
+        if (error) {
+          throw error;
+        }
+        res.status(200).json({ now: stateResult.rows[0], stats: getStats(results.rows) });
+      });
+
     }
   );
 });

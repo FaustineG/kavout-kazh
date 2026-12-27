@@ -1,19 +1,23 @@
 <template>
   <div class="cat">
-    <h2 class="title">{{ cat.name }}</h2>
+    <div class="header">
+
+      <h2 class="title">{{ cat.name }}</h2>
+      <CatTimer v-if="state" label="total out" :time="state.stats['out'] ?? 0" />
+    </div>
     <img :src="`./img/${cat.name}.jpg`" class="cat-photo" alt="cat" />
     <template v-if="state">
       <div>
         est
-        <span class="info">{{ state.where_to }}</span>
+        <span class="info">{{ state.now.where_to }}</span>
       </div>
 
       <div>
-        depuis <span class="info">{{ formatRelativeDate(state.timestamp) }}</span>
+        depuis <span class="info">{{ formatRelativeDate(state.now.timestamp) }}</span>
       </div>
     </template>
 
-    <button class="button is-primary" @click="openModal">MOVE THE CAT</button>
+    <button class="button is-primary" @click.stop="openModal">MOVE THE CAT</button>
     <MoveCatModal v-if="isModalOpen" :cat="cat" @close="closeModal" @move="onMoveCat" />
   </div>
 </template>
@@ -26,10 +30,12 @@ import type { CatState } from '@/models/state'
 import { getCatState } from '@/services/api'
 import { formatRelativeDate } from '@/services/date'
 import { onMounted, ref } from 'vue'
+import CatTimer from './CatTimer.vue'
 
 const { cat } = defineProps<{ cat: Cat }>()
 const emits = defineEmits<{
-  move: [cat_id: string, payload: MoveCatPayload]
+  move: [cat_id: string, payload: MoveCatPayload];
+  click: [cat_id: string];
 }>()
 const isModalOpen = ref(false)
 
@@ -42,11 +48,12 @@ const closeModal = () => {
 }
 
 const onMoveCat = (payload: MoveCatPayload) => {
-  console.log('MOVE CAT', payload, cat)
   emits('move', cat.cat_id, payload)
   closeModal()
 }
+
 const state = ref<CatState | null>()
+
 onMounted(async () => {
   state.value = await getCatState(cat.cat_id)
 })
@@ -58,8 +65,14 @@ onMounted(async () => {
   flex-direction: column;
   align-items: center;
 
-  .title {
-    margin-bottom: 10px;
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+
+    .title {
+      margin-bottom: 10px;
+    }
   }
 
   .cat-photo {
