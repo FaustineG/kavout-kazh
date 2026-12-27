@@ -27,12 +27,11 @@ import MoveCatModal from './MoveCatModal.vue'
 import type { MoveCatPayload } from '@/models/action'
 import type { Cat } from '@/models/cat'
 import type { CatState } from '@/models/state'
-import { getCatState } from '@/services/api'
 import { formatRelativeDate } from '@/services/date'
-import { onMounted, ref } from 'vue'
+import {  ref } from 'vue'
 import CatTimer from './CatTimer.vue'
 
-const { cat } = defineProps<{ cat: Cat }>()
+const { cat } = defineProps<{ cat: Cat, state: CatState }>()
 const emits = defineEmits<{
   move: [cat_id: string, payload: MoveCatPayload];
   click: [cat_id: string];
@@ -52,11 +51,6 @@ const onMoveCat = (payload: MoveCatPayload) => {
   closeModal()
 }
 
-const state = ref<CatState | null>()
-
-onMounted(async () => {
-  state.value = await getCatState(cat.cat_id)
-})
 </script>
 
 <style lang="scss" scoped>
