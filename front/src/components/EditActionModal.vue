@@ -72,13 +72,13 @@ const emits = defineEmits<{
   close: []
 }>()
 
-const { title = "Bouger", submitLabel = "Valider", action } = defineProps<{ title?: string, submitLabel?: string, action?: HistoryAction }>()
+const { title = "Bouger", submitLabel = "Valider", action, currentUser } = defineProps<{ title?: string, submitLabel?: string, action?: HistoryAction , currentUser?:string}>()
 
 const whereFrom = ref(action ? action.where_from : '')
 const whereTo = ref(action ? action.where_to : '')
 const date = ref(formatDateForDatepicker(action ? action.timestamp : new Date().toString()))
 const time = ref(formatTimeForTimepicker(action ? action.timestamp : new Date().toString()))
-const user = ref(action?.by_user ?? '')
+const user = ref(action?.by_user ? action.by_user : (currentUser  ?? '') )
 const comment = ref(action?.comment ?? '')
 
 const resetDateTime = () => {

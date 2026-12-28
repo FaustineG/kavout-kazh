@@ -39,10 +39,11 @@ app.get("/api/actions", (req, res) => {
     FROM
     actions
     INNER JOIN cats ON actions.cat_id = cats.cat_id
-    `;
-  if (req.query.limit) {
-    query += ` 
-    LIMIT ${req.query.limit}`;
+    ORDER BY actions.timestamp DESC`;
+  const limit = parseInt(req.query.limit, 10);
+  if (!Number.isNaN(limit) && limit > 0) {
+    query += `
+    LIMIT ${limit}`;
   }
   pool.query(`${query};`, (error, results) => {
     if (error) {

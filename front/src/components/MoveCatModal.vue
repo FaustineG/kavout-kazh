@@ -1,5 +1,5 @@
 <template>
-  <EditActionModal :user="currentUser" :title="`MOVE THAT CAT (${(cat.name)})`" @submit="onMoveCat"
+  <EditActionModal :currentUser="currentUser" :title="`MOVE THAT CAT (${(cat.name)})`" @submit="onMoveCat"
     @close="emits('close')" />
 </template>
 
@@ -16,7 +16,7 @@ const emits = defineEmits<{
   close: []
 }>()
 
-const props = defineProps<{ cat: Cat }>()
+defineProps<{ cat: Cat }>()
 
 const { currentUser, loadUserLocal } = useUser()
 
